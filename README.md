@@ -9,176 +9,245 @@
 ![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
 ![JWT](https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)
 
-**Sistema completo de delivery de comida com gestão de restaurantes, pedidos e entregas.**
-
-[Funcionalidades](#-funcionalidades) •
-[Tecnologias](#-tecnologias) •
-[Instalação](#-instalação) •
-[Configuração](#-configuração) •
-[Uso](#-uso) •
-[API](#-api) •
-[Diagramas](#-diagramas) •
-[Autores](#-autores)
+**Sistema full-stack de delivery com operação para cliente, restaurante e entregador.**
 
 </div>
 
 ---
 
-## 📋 Sobre o Projeto
+## Conteúdo
 
-O **DeliverySystem** é uma aplicação full-stack que simula um sistema de delivery de comida, permitindo a interação entre três tipos de usuários:
+- [Visão Geral](#visão-geral)
+- [Stack e Ferramentas](#stack-e-ferramentas)
+- [Arquitetura](#arquitetura)
+- [Fluxo de Negócio](#fluxo-de-negócio)
+- [Funcionalidades Centrais](#funcionalidades-centrais)
+- [Métricas do Projeto](#métricas-do-projeto)
+- [Pré-requisitos](#pré-requisitos)
+- [Configuração Local](#configuração-local)
+- [Scripts](#scripts)
+- [Variáveis de Ambiente](#variáveis-de-ambiente)
+- [API](#api)
+- [Segurança](#segurança)
+- [Diagramas](#diagramas)
+- [Licença](#licença)
+- [Autores](#autores)
 
-- **Clientes**: Navegam por restaurantes, fazem pedidos e avaliam experiências
-- **Restaurantes**: Gerenciam cardápios, processam pedidos e coordenam entregas
-- **Entregadores**: Recebem e realizam entregas
+## Visão Geral
 
-## ✨ Funcionalidades
+### Objetivos
 
-### 👤 Cliente
-- [x] Cadastro e autenticação
-- [x] Gerenciamento de múltiplos endereços
-- [x] Navegação por restaurantes e cardápios
-- [x] Carrinho de compras
-- [x] Checkout com múltiplas formas de pagamento
-- [x] Acompanhamento de pedidos em tempo real
-- [x] Confirmação de entrega
-- [x] Sistema de avaliações (1-5 estrelas + comentário)
+- Simular uma plataforma de delivery ponta a ponta com múltiplos perfis de usuário.
+- Implementar fluxo completo de pedido: descoberta, carrinho, checkout, preparo, entrega e avaliação.
+- Organizar backend em camadas para facilitar evolução e manutenção.
 
-### 🏪 Restaurante
-- [x] Cadastro e autenticação próprios
-- [x] Gerenciamento de perfil e endereço
-- [x] CRUD de categorias do cardápio
-- [x] CRUD de itens com controle de disponibilidade
-- [x] Painel de pedidos com filtros e estatísticas
-- [x] Fluxo de status de pedidos
-- [x] Cadastro e gestão de entregadores
-- [x] Atribuição de entregadores aos pedidos
+### Situação em que o sistema se aplica
 
-### 🚴 Entregador
-- [x] Portal dedicado
-- [x] Visualização de entregas ativas
-- [x] Atualização de status de entrega
-- [x] Histórico de entregas
+- Projetos acadêmicos e de portfólio para demonstrar arquitetura full-stack realista.
+- Cenários com regras diferentes por papel (cliente, restaurante, entregador).
+- Exercícios de integração frontend SPA + API REST + banco relacional.
 
-## 🛠 Tecnologias
+### Solução implementada
+
+A solução combina uma API REST em Node/Express e uma SPA em React/Vite, com autenticação JWT, validação em rotas, separação em controllers/services/repositories e persistência em MySQL com modelagem relacional para todo o ciclo de delivery.
+
+### Por que essa solução
+
+- Express + React oferecem agilidade de desenvolvimento e ecossistema maduro.
+- JWT simplifica autenticação stateless para APIs.
+- A separação em camadas reduz acoplamento e melhora testabilidade.
+- MySQL entrega consistência relacional para pedidos, itens, status e avaliações.
+
+## Stack e Ferramentas
 
 ### Backend
-| Tecnologia | Versão | Descrição |
-|------------|--------|-----------|
-| Node.js | 18+ | Runtime JavaScript |
-| Express | 5.x | Framework web |
-| MySQL2 | 3.x | Driver MySQL |
-| JWT | 9.x | Autenticação |
-| Bcrypt.js | 3.x | Criptografia de senhas |
-| Express-validator | 7.x | Validação de dados |
-| Helmet | 8.x | Segurança HTTP |
-| Cors | 2.x | Cross-Origin Resource Sharing |
-| Morgan | 1.x | Logger HTTP |
+
+- Node.js 18+
+- Express 5
+- MySQL2
+- JSON Web Token (`jsonwebtoken`)
+- `bcryptjs`, `express-validator`, `helmet`, `cors`, `morgan`
 
 ### Frontend
-| Tecnologia | Versão | Descrição |
-|------------|--------|-----------|
-| React | 19.x | Biblioteca UI |
-| Vite | 7.x | Build tool |
-| React Router | 7.x | Roteamento SPA |
-| Axios | 1.x | Cliente HTTP |
 
-## 📁 Estrutura do Projeto
+- React 19
+- Vite 7
+- React Router DOM 7
+- Axios
 
-```
+### Banco de dados
+
+- MySQL 8
+- Scripts SQL: `database/schema.sql` e `database/seed.sql`
+
+## Arquitetura
+
+```text
 DeliverySystem/
-├── backend/
-│   ├── config/          # Configuração do banco de dados
-│   ├── controllers/     # Controladores das rotas
-│   ├── middlewares/     # Middlewares (auth, validation, error)
-│   ├── models/          # Modelos de dados
-│   ├── repositories/    # Camada de acesso a dados
-│   ├── routes/          # Definição das rotas
-│   ├── services/        # Lógica de negócio
-│   ├── validators/      # Schemas de validação
-│   ├── server.js        # Entry point
-│   └── package.json
-│
-├── frontend/
-│   ├── src/
-│   │   ├── components/  # Componentes reutilizáveis
-│   │   ├── context/     # Context API (Auth, Cart, Toast)
-│   │   ├── hooks/       # Custom hooks
-│   │   ├── pages/       # Páginas da aplicação
-│   │   ├── services/    # Serviços de API
-│   │   ├── utils/       # Funções utilitárias
-│   │   └── App.jsx      # Componente raiz
-│   └── package.json
-│
-└── database/
-    ├── schema.sql       # DDL do banco de dados
-    └── seed.sql         # Dados de teste
+  backend/
+    config/
+    controllers/
+    middlewares/
+    models/
+    repositories/
+    routes/
+    services/
+    validators/
+    server.js
+  frontend/
+    src/
+      components/
+      context/
+      hooks/
+      pages/
+      services/
+      utils/
+      App.jsx
+  database/
+    schema.sql
+    seed.sql
 ```
 
-## 🚀 Instalação
+### Organização por camadas (backend)
 
-### Pré-requisitos
+- Rotas: mapeamento HTTP e composição de middlewares.
+- Controllers: entrada/saída HTTP.
+- Services: regras de negócio e orquestração.
+- Repositories: acesso a dados.
+- Validators/Middlewares: integridade de payload, auth e tratamento de erro.
 
-- [Node.js](https://nodejs.org/) (v18 ou superior)
-- [MySQL](https://www.mysql.com/) (v8 ou superior)
-- [Git](https://git-scm.com/)
+## Fluxo de Negócio
 
-### Clone o repositório
+```mermaid
+flowchart LR
+  U[Cliente] --> FE[Frontend React]
+  FE --> API[Express API /api]
+  API --> AUTH[JWT + Middlewares]
+  AUTH --> SERV[Services]
+  SERV --> REPO[Repositories]
+  REPO --> DB[(MySQL)]
+  API --> RST[Portal Restaurante]
+  API --> DRV[Portal Entregador]
+  DB --> ORD[Pedidos e Status]
+```
+
+## Funcionalidades Centrais
+
+### Cliente
+
+- Cadastro/login.
+- Gestão de endereços.
+- Exploração de restaurantes e cardápios.
+- Carrinho, checkout e acompanhamento do pedido.
+- Confirmação de entrega e avaliação.
+
+### Restaurante
+
+- Cadastro/login próprio.
+- Gestão de perfil e endereço.
+- CRUD de categorias e itens de cardápio.
+- Painel de pedidos e transição de status.
+- Gestão/atribuição de entregadores.
+
+### Entregador
+
+- Visualização de entregas atribuídas.
+- Atualização de status da entrega.
+- Histórico operacional.
+
+## Métricas do Projeto
+
+Snapshot técnico da base atual:
+
+- 68 arquivos JavaScript no backend.
+- 61 arquivos de código/estilo no frontend (`js`, `jsx`, `css`).
+- 7 módulos de rota na API.
+- 67 handlers HTTP mapeados no conjunto de rotas.
+- 10 tabelas no schema relacional principal.
+- 3 perfis de usuário com fluxo dedicado.
+
+## Pré-requisitos
+
+- Node.js 18+
+- npm 9+
+- MySQL 8+
+
+## Configuração Local
+
+1. Clone:
 
 ```bash
 git clone https://github.com/Shizuo0/DeliverySystem.git
 cd DeliverySystem
 ```
 
-### Instale as dependências
+2. Instale dependências:
 
 ```bash
-# Backend
-cd backend
-npm install
-
-# Frontend
-cd ../frontend
-npm install
+cd backend && npm install
+cd ../frontend && npm install
 ```
 
-### Configure o banco de dados
-
-1. Crie o banco de dados executando o script SQL:
+3. Configure banco:
 
 ```bash
 mysql -u root -p < database/schema.sql
-```
-
-2. (Opcional) Popule com dados de teste:
-
-```bash
 mysql -u root -p delivery_db < database/seed.sql
 ```
 
-## ⚙ Configuração
+4. Configure variáveis de ambiente (seções abaixo).
+
+5. Execute:
+
+```bash
+# Terminal 1
+cd backend
+npm run dev
+
+# Terminal 2
+cd frontend
+npm run dev
+```
+
+URLs padrão:
+
+- Frontend: http://localhost:5173
+- API: http://localhost:3000/api
+- Health: http://localhost:3000/api/health
+
+## Scripts
+
+### Backend
+
+- `npm run dev` inicia com `nodemon`.
+- `npm start` inicia modo padrão.
+- `npm run test:db` testa conexão com MySQL.
+
+### Frontend
+
+- `npm run dev` desenvolvimento.
+- `npm run build` build de produção.
+- `npm run preview` preview do build.
+- `npm run lint` lint do frontend.
+
+## Variáveis de Ambiente
 
 ### Backend (`backend/.env`)
 
-Crie o arquivo `.env` baseado no `.env.example`:
-
 ```env
-# Database
 DB_HOST=localhost
 DB_USER=root
-DB_PASSWORD=sua_senha
+DB_PASSWORD=your_password_here
 DB_NAME=delivery_db
 DB_PORT=3306
 
-# Server
 PORT=3000
 NODE_ENV=development
 
-# JWT
-JWT_SECRET=sua_chave_secreta_aqui
+JWT_SECRET=your_jwt_secret_key_here_change_in_production
 JWT_EXPIRES_IN=24h
+JWT_REFRESH_EXPIRES_IN=7d
 
-# CORS
 FRONTEND_URL=http://localhost:5173
 ```
 
@@ -188,197 +257,52 @@ FRONTEND_URL=http://localhost:5173
 VITE_API_URL=http://localhost:3000/api
 ```
 
-## 🎮 Uso
+## API
 
-### Iniciar o sistema
+### Prefixo base
 
-**Terminal 1 - Backend:**
-```bash
-cd backend
-npm run dev
-```
+- `/api`
 
-**Terminal 2 - Frontend:**
-```bash
-cd frontend
-npm run dev
-```
+### Grupos principais
 
-### Acessar a aplicação
+- `/auth`
+- `/clientes`
+- `/restaurantes`
+- `/pedidos`
+- `/entregadores`
+- `/avaliacoes`
+- `/health`
 
-- **Frontend**: http://localhost:5173
-- **API**: http://localhost:3000/api
-- **Health Check**: http://localhost:3000/api/health
+## Segurança
 
-### Scripts disponíveis
+- Hash de senha com `bcryptjs`.
+- Autenticação JWT para rotas protegidas.
+- Validação de payload com `express-validator`.
+- Headers de segurança com `helmet`.
+- CORS configurável por ambiente.
+- Middleware centralizado de tratamento de erro.
 
-| Comando | Descrição |
-|---------|-----------|
-| `npm run dev` | Inicia em modo desenvolvimento (hot reload) |
-| `npm start` | Inicia em modo produção |
-| `npm run test:db` | Testa conexão com o banco (backend) |
-| `npm run build` | Gera build de produção (frontend) |
-| `npm run preview` | Preview do build (frontend) |
-
-## 📡 API
-
-### Autenticação
-
-Todas as rotas protegidas requerem o header:
-```
-Authorization: Bearer <token>
-```
-
-### Endpoints principais
-
-<details>
-<summary><strong>🔐 Auth</strong></summary>
-
-| Método | Rota | Descrição |
-|--------|------|-----------|
-| POST | `/api/auth/register` | Cadastro de cliente |
-| POST | `/api/auth/login` | Login de cliente |
-
-</details>
-
-<details>
-<summary><strong>👤 Clientes</strong></summary>
-
-| Método | Rota | Descrição |
-|--------|------|-----------|
-| GET | `/api/clientes/profile` | Obter perfil |
-| PUT | `/api/clientes/profile` | Atualizar perfil |
-| GET | `/api/clientes/enderecos` | Listar endereços |
-| POST | `/api/clientes/enderecos` | Criar endereço |
-| PUT | `/api/clientes/enderecos/:id` | Atualizar endereço |
-| DELETE | `/api/clientes/enderecos/:id` | Excluir endereço |
-
-</details>
-
-<details>
-<summary><strong>🏪 Restaurantes</strong></summary>
-
-| Método | Rota | Descrição |
-|--------|------|-----------|
-| GET | `/api/restaurantes` | Listar todos |
-| GET | `/api/restaurantes/abertos` | Listar abertos |
-| GET | `/api/restaurantes/:id` | Obter detalhes |
-| GET | `/api/restaurantes/:id/cardapio` | Obter cardápio |
-| POST | `/api/restaurantes/register` | Cadastro |
-| POST | `/api/restaurantes/login` | Login |
-| PUT | `/api/restaurantes/perfil` | Atualizar perfil |
-| PUT | `/api/restaurantes/status` | Abrir/Fechar |
-| POST | `/api/restaurantes/categorias` | Criar categoria |
-| POST | `/api/restaurantes/menu/itens` | Criar item |
-
-</details>
-
-<details>
-<summary><strong>📦 Pedidos</strong></summary>
-
-| Método | Rota | Descrição |
-|--------|------|-----------|
-| POST | `/api/pedidos/cliente` | Criar pedido |
-| GET | `/api/pedidos/cliente` | Listar pedidos (cliente) |
-| GET | `/api/pedidos/cliente/:id` | Detalhes do pedido |
-| PUT | `/api/pedidos/cliente/:id/cancelar` | Cancelar pedido |
-| PUT | `/api/pedidos/cliente/:id/entregue` | Confirmar entrega |
-| GET | `/api/pedidos/restaurante` | Listar pedidos (restaurante) |
-| PUT | `/api/pedidos/restaurante/:id/status` | Atualizar status |
-| PUT | `/api/pedidos/restaurante/:id/entregador` | Atribuir entregador |
-
-</details>
-
-<details>
-<summary><strong>🚴 Entregadores</strong></summary>
-
-| Método | Rota | Descrição |
-|--------|------|-----------|
-| GET | `/api/entregadores` | Listar todos |
-| POST | `/api/entregadores` | Criar entregador |
-| PUT | `/api/entregadores/:id` | Atualizar |
-| PUT | `/api/entregadores/:id/status` | Atualizar status |
-| DELETE | `/api/entregadores/:id` | Excluir |
-
-</details>
-
-<details>
-<summary><strong>⭐ Avaliações</strong></summary>
-
-| Método | Rota | Descrição |
-|--------|------|-----------|
-| POST | `/api/avaliacoes/cliente` | Criar avaliação |
-| GET | `/api/avaliacoes/cliente` | Minhas avaliações |
-| GET | `/api/avaliacoes/restaurante/:id` | Avaliações do restaurante |
-
-</details>
-
-## 📊 Diagramas
+## Diagramas
 
 ### Diagrama Conceitual (Entidade-Relacionamento)
-
-O diagrama conceitual apresenta as entidades do sistema e seus relacionamentos de forma abstrata, sem detalhes de implementação.
 
 ![Diagrama Conceitual](./diagrams/DiagramaConceitual.png)
 
 ### Diagrama de Classes
 
-O diagrama de classes mostra a estrutura do sistema com atributos, tipos de dados e cardinalidades dos relacionamentos.
-
 ![Diagrama de Classes](./diagrams/DiagramaClasses.png)
 
-## 🔒 Segurança
-
-- Senhas criptografadas com bcrypt
-- Autenticação via JWT com expiração
-- Validação de dados em todas as rotas
-- Proteção CORS configurável
-- Headers de segurança via Helmet
-- Sanitização de inputs
-
-## 🐛 Troubleshooting
-
-<details>
-<summary><strong>Erro de autenticação MySQL</strong></summary>
-
-```sql
-ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY 'sua_senha';
-FLUSH PRIVILEGES;
-```
-</details>
-
-<details>
-<summary><strong>Porta em uso</strong></summary>
-
-Altere a porta no `.env` ou encerre o processo:
-```bash
-# Linux/Mac
-lsof -i :3000
-kill -9 <PID>
-
-# Windows
-netstat -ano | findstr :3000
-taskkill /PID <PID> /F
-```
-</details>
-
-<details>
-<summary><strong>CORS Error</strong></summary>
-
-Verifique se `FRONTEND_URL` no backend `.env` corresponde à URL do frontend.
-</details>
-
-## 📄 Licença
+## Licença
 
 Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](LICENSE) para mais detalhes.
 
-## 👥 Autores
+## Autores
 
 <table>
   <tr>
     <td align="center">
-      <a href="https://github.com/Shizuo0">
-        <img src="https://github.com/Shizuo0.png" width="100px;" alt="Paulo Shizuo"/>
+      <a href="https://github.com/Shizu0n">
+        <img src="https://github.com/Shizu0n.png" width="100px;" alt="Paulo Shizuo"/>
         <br />
         <sub><b>Paulo Shizuo Vasconcelos Tatibana</b></sub>
       </a>
@@ -392,10 +316,3 @@ Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](LICENSE) para ma
     </td>
   </tr>
 </table>
-
----
-
-<div align="center">
-
-Feito para a disciplina de Banco de Dados
-</div>
