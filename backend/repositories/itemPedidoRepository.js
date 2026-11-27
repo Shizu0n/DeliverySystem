@@ -23,17 +23,22 @@ class ItemPedidoRepository {
       return true;
     }
 
-    const values = itens.map(item => 
-      `(${pedidoId}, ${item.id_item_cardapio}, ${item.quantidade}, ${item.preco_unitario_gravado})`
-    ).join(', ');
+    // Placeholders parametrizados: nenhum valor do pedido é concatenado no SQL
+    const placeholders = itens.map(() => '(?, ?, ?, ?)').join(', ');
+    const params = itens.flatMap(item => [
+      pedidoId,
+      item.id_item_cardapio,
+      item.quantidade,
+      item.preco_unitario_gravado
+    ]);
 
     const query = `
       INSERT INTO ItensPedido (
         id_pedido, id_item_cardapio, quantidade, preco_unitario_gravado
-      ) VALUES ${values}
+      ) VALUES ${placeholders}
     `;
     
-    const [result] = await db.execute(query);
+    const [result] = await db.execute(query, params);
     return result.affectedRows > 0;
   }
 

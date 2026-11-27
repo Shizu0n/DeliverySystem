@@ -1,13 +1,14 @@
 const { AppError } = require('../utils/customErrors');
+const { sanitize } = require('../utils/logSanitizer');
 
 const errorHandler = (err, req, res, next) => {
-  // Log do erro para debugging
-  console.error('Error:', {
+  // Log do erro para debugging (sanitizado: mensagens do MySQL podem trazer e-mail, CPF etc.)
+  console.error('Error:', sanitize({
     name: err.name,
     code: err.code,
     message: err.message,
     stack: process.env.NODE_ENV === 'development' ? err.stack : undefined
-  });
+  }));
 
   // Erros customizados da aplicação (AppError e subclasses)
   if (err.isOperational) {

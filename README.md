@@ -222,6 +222,7 @@ URLs padrão:
 - `npm run dev` inicia com `nodemon`.
 - `npm start` inicia modo padrão.
 - `npm run test:db` testa conexão com MySQL.
+- `npm test` roda os testes (`node:test`, Node 22+): rate limit, headers do helmet, sanitização de log e insert parametrizado de itens do pedido. Não precisa de banco.
 
 ### Frontend
 
@@ -249,6 +250,11 @@ JWT_EXPIRES_IN=24h
 JWT_REFRESH_EXPIRES_IN=7d
 
 FRONTEND_URL=http://localhost:5173
+# Rate limiting (opcional; padrões entre parênteses)
+# RATE_LIMIT_WINDOW_MS=60000   # janela (1 min)
+# RATE_LIMIT_AUTH_MAX=10       # login/cadastro por IP por janela
+# RATE_LIMIT_API_MAX=100       # demais rotas /api por IP por janela
+# TRUST_PROXY=1                # defina quando estiver atrás de proxy reverso
 ```
 
 ### Frontend (`frontend/.env`)
@@ -280,6 +286,10 @@ VITE_API_URL=http://localhost:3000/api
 - Validação de payload com `express-validator`.
 - Headers de segurança com `helmet`.
 - CORS configurável por ambiente.
+- Rate limiting com `express-rate-limit`: 10 req/min por IP em login e cadastro (clientes e restaurantes) e 100 req/min no restante de `/api`, configurável por env. Resposta 429 com `code: RATE_LIMIT_EXCEEDED`.
+- Logs sanitizados (`utils/logSanitizer.js`): e-mail, CPF, CNPJ, senhas e tokens são mascarados no log de erro e na URL registrada pelo `morgan`.
+- Todas as queries usam placeholders do `mysql2` (incluindo o insert em lote de itens do pedido); os `UPDATE` dinâmicos montam só nomes de coluna fixos no código.
+- Limite de 100 kb no corpo das requisições.
 - Middleware centralizado de tratamento de erro.
 
 ## Diagramas
